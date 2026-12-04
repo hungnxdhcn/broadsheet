@@ -14,6 +14,7 @@ export default defineConfig({
     kicker: "src/components/kicker.tsx",
     rule: "src/components/rule.tsx",
     stamp: "src/components/stamp.tsx",
+    backdrop: "src/components/backdrop.tsx",
   },
   format: ["esm"],
   platform: "browser",

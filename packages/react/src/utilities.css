@@ -33,3 +33,35 @@
     }
   }
 }
+
+.bs-backdrop-grain {
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) & {
+      mix-blend-mode: screen;
+      filter: invert(1);
+      opacity: 1;
+    }
+  }
+}
+
+[data-theme="dark"] .bs-backdrop-grain {
+  mix-blend-mode: screen;
+  filter: invert(1);
+  opacity: 1;
+}
+
+@keyframes bs-grid-drift {
+  to { transform: translateY(-192px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root)) {
+    .bs-backdrop-grid {
+      animation: bs-grid-drift linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}

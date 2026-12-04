@@ -101,6 +101,7 @@ async function smokeNpm(temp) {
   await scaffold(app, "broadsheet-npm-consumer", { "@broadsheet/react": `file:../${tarballs[0]}` });
   await writeFile(join(app, "src/theme-override.css"), themeOverride);
   await writeFile(join(app, "src/App.tsx"), `import { Button, Dialog, DialogTrigger, DialogContent, DialogTitle, Heading, Plate, Select, SelectContent, SelectItem, SelectValue } from "@broadsheet/react";
+import { Backdrop } from "@broadsheet/react/backdrop";
 import { Stamp } from "@broadsheet/react/stamp";
 import { SelectTrigger as SubpathSelectTrigger } from "@broadsheet/react/select";
 import "@broadsheet/react/styles.css";
@@ -109,6 +110,7 @@ import "./theme-override.css";
 export function App() {
   return (
     <Plate>
+      <Backdrop grid />
       <Heading level={1}>Broadsheet</Heading>
       <Stamp>Smoke test</Stamp>
       <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
@@ -159,14 +161,17 @@ async function smokeRegistry(temp) {
     }, null, 2));
     await install(app);
     await run(join(root, "packages/react/node_modules/.bin/shadcn"), [
-      "add", `${base}/button.json`, `${base}/dialog.json`, `${base}/select.json`, `${base}/footer.json`, "--yes", "--cwd", app,
+      "add", `${base}/button.json`, `${base}/dialog.json`, `${base}/select.json`, `${base}/footer.json`,
+      `${base}/backdrop.json`, "--yes", "--cwd", app,
     ], { cwd: app });
 
-    for (const file of ["src/components/ui/button.tsx", "src/components/ui/dialog.tsx", "src/components/ui/select.tsx", "src/components/footer.tsx", "src/lib/utils.ts"]) {
+    for (const file of ["src/components/ui/button.tsx", "src/components/ui/dialog.tsx", "src/components/ui/select.tsx",
+      "src/components/ui/backdrop.tsx", "src/components/footer.tsx", "src/lib/utils.ts"]) {
       assert((await stat(join(app, file))).isFile(), `Registry did not install ${file}`);
     }
     const css = await readFile(stylesheet, "utf8");
-    for (const marker of ["--bs-surface-default:", "@theme inline", "@utility font-wonk", "@utility texture-grain", "@utility reveal"]) {
+    for (const marker of ["--bs-surface-default:", "@theme inline", "@utility font-wonk", "@utility texture-grain",
+      "@utility reveal", ".bs-backdrop-grain", "@keyframes bs-grid-drift"]) {
       assert(css.includes(marker), `Registry did not merge ${marker} into src/index.css`);
     }
     assert(!(await readFile(join(app, "package.json"), "utf8")).includes('"@broadsheet/tokens"'),
@@ -175,12 +180,14 @@ async function smokeRegistry(temp) {
     await writeFile(join(app, "src/App.tsx"), `import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Backdrop } from "@/components/ui/backdrop";
 import { Footer } from "@/components/footer";
 import "./index.css";
 
 export function App() {
   return (
     <main>
+      <Backdrop grid />
       <h1 className="font-wonk">Broadsheet</h1>
       <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
         <SelectTrigger><SelectValue /></SelectTrigger>
@@ -195,6 +202,7 @@ export function App() {
 `);
     const built = await verifyBuild(app);
     assert(/\.font-wonk\b/.test(built), "Built CSS is missing the registry utility");
+    assert(/animation-timeline:\s*scroll\(root\)/.test(built), "Built CSS is missing the backdrop scroll timeline");
     assert(/background-color:\s*var\(--bs-action-primary\)/.test(built), "Built CSS does not use the action token");
   } finally {
     await server[Symbol.asyncDispose]();

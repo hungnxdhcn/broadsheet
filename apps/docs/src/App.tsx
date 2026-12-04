@@ -1,5 +1,6 @@
 import { Footer } from "@/blocks/footer";
 import {
+  Backdrop,
   Button,
   Dialog,
   DialogClose,
@@ -138,12 +139,15 @@ function SignupForm() {
 }
 
 export function App() {
+  const [grid, setGrid] = useState(false);
+
   return (
     <TooltipProvider delay={200}>
+      <Backdrop grid={grid} />
       <a href="#main" className="doc-skip">
         Skip to content
       </a>
-      <div className="doc-page texture-grain">
+      <div className="doc-page">
         <header className="doc-masthead">
           <Rule weight="double" />
           <div className="doc-masthead-row">
@@ -286,6 +290,17 @@ npx shadcn@latest add https://YOUR-DOMAIN/r/button.json`}</code>
               </pre>
             </Section>
           </div>
+
+          <Section no="08" title="Cursor and backdrop">
+            <p className="doc-lead">
+              Mount <code>Backdrop</code> to add paper grain. Set <code>grid</code> to add a print grid and crop marks.
+            </p>
+            <div className="doc-row">
+              <Button size="sm" variant={grid ? "primary" : "secondary"} aria-pressed={grid} onClick={() => setGrid(!grid)}>
+                Grid
+              </Button>
+            </div>
+          </Section>
         </main>
 
         <div className="doc-footer">

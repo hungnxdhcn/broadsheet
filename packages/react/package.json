@@ -64,6 +64,10 @@
       "types": "./dist/stamp.d.ts",
       "import": "./dist/stamp.js"
     },
+    "./backdrop": {
+      "types": "./dist/backdrop.d.ts",
+      "import": "./dist/backdrop.js"
+    },
     "./styles.css": {
       "types": "./styles.d.css.ts",
       "default": "./dist/styles.css"

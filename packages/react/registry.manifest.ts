@@ -42,6 +42,7 @@ export const REGISTRY_MANIFEST: readonly RegistryManifestEntry[] = [
   component("kicker", "Kicker", "A compact editorial section label."),
   component("rule", "Rule", "A horizontal divider with editorial weight variants."),
   component("stamp", "Stamp", "A compact bordered label for markers and badges."),
+  component("backdrop", "Backdrop", "A decorative page backdrop with paper grain and an optional print grid."),
   {
     name: "footer",
     type: "registry:block",

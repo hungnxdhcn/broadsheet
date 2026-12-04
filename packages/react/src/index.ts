@@ -13,4 +13,6 @@ export { Kicker } from "./components/kicker";
 export { Rule, ruleVariants } from "./components/rule";
 export type { RuleProps } from "./components/rule";
 export { Stamp } from "./components/stamp";
+export { Backdrop } from "./components/backdrop";
+export type { BackdropProps } from "./components/backdrop";
 export { cn } from "./lib/utils";
