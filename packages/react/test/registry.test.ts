@@ -108,7 +108,10 @@ describe("Broadsheet shadcn registry", () => {
     expect(css?.["@utility font-wonk"]?.["font-variation-settings"]).toContain('"WONK" 1');
     expect(css?.["@utility texture-grain"]?.["background-image"]).toContain("data:image/svg+xml");
     expect(css?.["@utility reveal"]).toBeDefined();
-    expect(css?.["@keyframes bs-reveal"]).toMatchObject({ to: { opacity: "1" } });
+    expect(css?.["@keyframes bs-reveal"]).toEqual({
+      from: { translate: "0 1.25rem" },
+      to: { translate: "0 0" },
+    });
   });
 
   it("resolves namespace and direct URL dependencies, and shadcn add merges the theme into existing CSS", async () => {

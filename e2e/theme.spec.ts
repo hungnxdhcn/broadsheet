@@ -4,7 +4,7 @@ test.describe("theming", () => {
   test("explicit dark choice applies, persists across reload, and system can be restored", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
-    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const bg = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
     const lightBg = await bg();
 
     await page.getByRole("button", { name: "dark", exact: true }).click();
@@ -69,5 +69,8 @@ test.describe("motion", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Buttons" })).toBeVisible();
+    const opacities = await page.locator(".reveal").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    expect(opacities.length).toBeGreaterThan(0);
+    expect(opacities.every((opacity) => opacity === "1")).toBe(true);
   });
 });

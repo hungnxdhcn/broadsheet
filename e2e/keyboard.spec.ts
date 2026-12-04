@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("keyboard and focus", () => {
-  test.skip(({ isMobile }) => isMobile, "keyboard flows are covered on desktop");
-
   test("dialog opens with Enter, traps focus, closes with Escape and restores focus", async ({ page }) => {
     await page.goto("/");
     const trigger = page.getByRole("button", { name: "Open dialog" });
@@ -11,13 +9,22 @@ test.describe("keyboard and focus", () => {
 
     const dialog = page.getByRole("dialog", { name: "Publish this edition?" });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
 
-    // Focus must be inside the dialog and stay there while tabbing.
-    for (let i = 0; i < 6; i += 1) {
-      const inside = await page.evaluate(() => document.activeElement?.closest("[role=dialog]") !== null);
-      expect(inside, `tab press ${i}: focus escaped the dialog`).toBe(true);
-      await page.keyboard.press("Tab");
+    const focusedOnTab = await dialog.evaluateHandle((popup) => {
+      const focused: (string | null)[] = [];
+      document.addEventListener("keyup", (event) => {
+        if (event.key !== "Tab") return;
+        const active = document.activeElement;
+        focused.push(active && popup.contains(active) ? active.textContent?.trim() ?? null : null);
+      }, { capture: true });
+      return focused;
+    });
+    for (const key of ["Tab", "Shift+Tab"]) {
+      for (let i = 0; i < 6; i += 1) await page.keyboard.press(key);
     }
+    expect(await focusedOnTab.jsonValue()).toEqual(Array.from({ length: 12 }, (_, i) => i % 2 ? "Cancel" : "Publish"));
+    await focusedOnTab.dispose();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -50,7 +57,6 @@ test.describe("keyboard and focus", () => {
 
   test("every interactive control shows a visible focus indicator", async ({ page }) => {
     await page.goto("/");
-    await page.keyboard.press("Tab"); // skip link
     const missing: string[] = [];
     for (let i = 0; i < 24; i += 1) {
       await page.keyboard.press("Tab");

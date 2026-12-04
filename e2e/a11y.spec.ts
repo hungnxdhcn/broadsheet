@@ -22,7 +22,9 @@ for (const scheme of ["light", "dark"] as const) {
     test("page with an open dialog has no violations", async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "Open dialog" }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveCSS("opacity", "1");
       expect(await scan(page)).toEqual([]);
     });
 
