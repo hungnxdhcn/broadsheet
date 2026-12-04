@@ -15,6 +15,7 @@ export default defineConfig({
     rule: "src/components/rule.tsx",
     stamp: "src/components/stamp.tsx",
     backdrop: "src/components/backdrop.tsx",
+    cursor: "src/components/cursor.tsx",
   },
   format: ["esm"],
   platform: "browser",

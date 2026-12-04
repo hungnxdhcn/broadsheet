@@ -68,6 +68,10 @@
       "types": "./dist/backdrop.d.ts",
       "import": "./dist/backdrop.js"
     },
+    "./cursor": {
+      "types": "./dist/cursor.d.ts",
+      "import": "./dist/cursor.js"
+    },
     "./styles.css": {
       "types": "./styles.d.css.ts",
       "default": "./dist/styles.css"

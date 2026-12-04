@@ -83,6 +83,7 @@ a:not([data-slot]):focus-visible,
 
 .doc-footer { margin-top: 5rem; }
 .doc-select { display: flex; flex-direction: column; gap: 0.5rem; max-width: 26rem; }
+.doc-cursor-options { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 
 @media (max-width: 52rem) {
   .doc-hero-title, .doc-hero-copy, .doc-section-grid > header, .doc-specimen { grid-column: 1 / -1; }

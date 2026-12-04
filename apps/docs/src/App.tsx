@@ -2,6 +2,7 @@ import { Footer } from "@/blocks/footer";
 import {
   Backdrop,
   Button,
+  Cursor,
   Dialog,
   DialogClose,
   DialogContent,
@@ -33,12 +34,14 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@broadsheet/react";
+import type { CursorVariant } from "@broadsheet/react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { applyTheme, readTheme } from "./theme";
 import type { ThemeChoice } from "./theme";
 
 const THEMES: readonly ThemeChoice[] = ["system", "light", "dark"];
+const CURSORS = [["off", "Off"], ["ink", "Ink"], ["guides", "Guides"]] as const;
 
 const SWATCHES: ReadonlyArray<{ readonly name: string; readonly cssVar: string }> = [
   { name: "surface", cssVar: "--bs-surface-default" },
@@ -139,10 +142,12 @@ function SignupForm() {
 }
 
 export function App() {
+  const [cursor, setCursor] = useState<CursorVariant | "off">("off");
   const [grid, setGrid] = useState(false);
 
   return (
     <TooltipProvider delay={200}>
+      {cursor !== "off" && <Cursor variant={cursor} />}
       <Backdrop grid={grid} />
       <a href="#main" className="doc-skip">
         Skip to content
@@ -194,7 +199,7 @@ export function App() {
                 <Button>Primary</Button>
                 <Button variant="secondary">Secondary</Button>
                 <Button variant="ghost">Ghost</Button>
-                <Button disabled>Disabled</Button>
+                <Button disabled focusableWhenDisabled><span>Disabled</span></Button>
               </div>
               <div className="doc-row">
                 <Button size="sm">Small</Button>
@@ -292,6 +297,18 @@ npx shadcn@latest add https://YOUR-DOMAIN/r/button.json`}</code>
           </div>
 
           <Section no="08" title="Cursor and backdrop">
+            <p className="doc-lead">
+              Mount <code>Cursor</code> once near the page root. Ink replaces the pointer over page content.
+              Guides shows page coordinates and keeps the system cursor.
+            </p>
+            <div className="doc-cursor-options" role="group" aria-label="Cursor">
+              {CURSORS.map(([value, label]) => (
+                <Button key={value} size="sm" variant={cursor === value ? "primary" : "secondary"}
+                  aria-pressed={cursor === value} onClick={() => setCursor(value)}>
+                  {label}
+                </Button>
+              ))}
+            </div>
             <p className="doc-lead">
               Mount <code>Backdrop</code> to add paper grain. Set <code>grid</code> to add a print grid and crop marks.
             </p>

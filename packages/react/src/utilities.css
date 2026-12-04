@@ -65,3 +65,95 @@
     }
   }
 }
+
+html[data-bs-cursor="ink"]:has([data-slot="cursor"][data-variant="ink"][data-visible])
+  :not(:where(input, textarea, select, [contenteditable="true"], [aria-disabled="true"], :disabled,
+    :is(input, textarea, select, [contenteditable="true"], [aria-disabled="true"], :disabled) *)) {
+  cursor: none !important;
+}
+
+html[data-bs-cursor="ink"] :is([aria-disabled="true"], :disabled),
+html[data-bs-cursor="ink"] :is([aria-disabled="true"], :disabled) * {
+  cursor: not-allowed;
+}
+
+html[data-bs-cursor] [data-slot="cursor"] {
+  transition: opacity 0.2s;
+}
+
+html[data-bs-cursor] [data-slot="cursor"][data-visible]:not([data-state="native"]) {
+  opacity: 1;
+}
+
+html[data-bs-cursor] :is([data-slot="cursor-frame"], [data-slot="cursor-dot"], [data-slot^="cursor-guide-"], [data-slot="cursor-label"]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+html[data-bs-cursor] [data-slot="cursor-frame"] {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--bs-content-default);
+  box-shadow: 0 0 0 1px var(--bs-surface-default);
+  translate: var(--bs-cursor-lag-x) var(--bs-cursor-lag-y);
+  transform: translate(-50%, -50%);
+  transition: width 0.22s var(--bs-motion-ease-out), height 0.22s var(--bs-motion-ease-out),
+    background-color 0.15s, box-shadow 0.12s, transform 0.12s;
+}
+
+html[data-bs-cursor] [data-state="link"] > [data-slot="cursor-frame"] {
+  width: 56px;
+  height: 56px;
+  background-color: color-mix(in oklab, var(--bs-action-primary) 18%, transparent);
+  box-shadow: 0 0 0 1px var(--bs-surface-default), 3px 3px 0 var(--bs-content-default);
+}
+
+html[data-bs-cursor] [data-pressed] > [data-slot="cursor-frame"] {
+  width: 22px;
+  height: 22px;
+  background-color: color-mix(in oklab, var(--bs-action-primary) 34%, transparent);
+  box-shadow: 0 0 0 1px var(--bs-surface-default);
+  transform: translate(calc(-50% + 3px), calc(-50% + 3px));
+}
+
+html[data-bs-cursor] [data-slot="cursor-dot"] {
+  width: 6px;
+  height: 6px;
+  background-color: var(--bs-content-default);
+  box-shadow: 0 0 0 1px var(--bs-surface-default);
+  translate: var(--bs-cursor-x) var(--bs-cursor-y);
+  transform: translate(-50%, -50%);
+}
+
+html[data-bs-cursor] [data-slot^="cursor-guide-"] {
+  background-color: color-mix(in oklab, var(--bs-line-default) 55%, transparent);
+}
+
+html[data-bs-cursor] [data-state="link"] > [data-slot^="cursor-guide-"] {
+  background-color: var(--bs-content-default);
+}
+
+html[data-bs-cursor] [data-slot="cursor-guide-x"] {
+  width: 100%;
+  height: 1px;
+  translate: 0 var(--bs-cursor-y);
+}
+
+html[data-bs-cursor] [data-slot="cursor-guide-y"] {
+  width: 1px;
+  height: 100%;
+  translate: var(--bs-cursor-x) 0;
+}
+
+html[data-bs-cursor] [data-slot="cursor-label"] {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--bs-line-default);
+  background: var(--bs-surface-raised);
+  color: var(--bs-content-default);
+  box-shadow: var(--bs-shadow-hard-sm);
+  font: 500 11px/1.6 var(--bs-font-label);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}

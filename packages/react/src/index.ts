@@ -15,4 +15,6 @@ export type { RuleProps } from "./components/rule";
 export { Stamp } from "./components/stamp";
 export { Backdrop } from "./components/backdrop";
 export type { BackdropProps } from "./components/backdrop";
+export { Cursor } from "./components/cursor";
+export type { CursorProps, CursorVariant } from "./components/cursor";
 export { cn } from "./lib/utils";

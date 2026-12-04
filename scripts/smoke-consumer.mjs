@@ -102,6 +102,7 @@ async function smokeNpm(temp) {
   await writeFile(join(app, "src/theme-override.css"), themeOverride);
   await writeFile(join(app, "src/App.tsx"), `import { Button, Dialog, DialogTrigger, DialogContent, DialogTitle, Heading, Plate, Select, SelectContent, SelectItem, SelectValue } from "@broadsheet/react";
 import { Backdrop } from "@broadsheet/react/backdrop";
+import { Cursor } from "@broadsheet/react/cursor";
 import { Stamp } from "@broadsheet/react/stamp";
 import { SelectTrigger as SubpathSelectTrigger } from "@broadsheet/react/select";
 import "@broadsheet/react/styles.css";
@@ -111,6 +112,7 @@ export function App() {
   return (
     <Plate>
       <Backdrop grid />
+      <Cursor />
       <Heading level={1}>Broadsheet</Heading>
       <Stamp>Smoke test</Stamp>
       <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
@@ -124,7 +126,8 @@ export function App() {
 }
 `);
   await install(app);
-  await verifyBuild(app);
+  const built = await verifyBuild(app);
+  assert(/\[data-bs-cursor[=\]]/.test(built), "Built CSS is missing the cursor rules");
 }
 
 async function smokeRegistry(temp) {
@@ -162,11 +165,11 @@ async function smokeRegistry(temp) {
     await install(app);
     await run(join(root, "packages/react/node_modules/.bin/shadcn"), [
       "add", `${base}/button.json`, `${base}/dialog.json`, `${base}/select.json`, `${base}/footer.json`,
-      `${base}/backdrop.json`, "--yes", "--cwd", app,
+      `${base}/backdrop.json`, `${base}/cursor.json`, "--yes", "--cwd", app,
     ], { cwd: app });
 
     for (const file of ["src/components/ui/button.tsx", "src/components/ui/dialog.tsx", "src/components/ui/select.tsx",
-      "src/components/ui/backdrop.tsx", "src/components/footer.tsx", "src/lib/utils.ts"]) {
+      "src/components/ui/backdrop.tsx", "src/components/ui/cursor.tsx", "src/components/footer.tsx", "src/lib/utils.ts"]) {
       assert((await stat(join(app, file))).isFile(), `Registry did not install ${file}`);
     }
     const css = await readFile(stylesheet, "utf8");
@@ -181,6 +184,7 @@ async function smokeRegistry(temp) {
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Backdrop } from "@/components/ui/backdrop";
+import { Cursor } from "@/components/ui/cursor";
 import { Footer } from "@/components/footer";
 import "./index.css";
 
@@ -188,6 +192,7 @@ export function App() {
   return (
     <main>
       <Backdrop grid />
+      <Cursor variant="guides" />
       <h1 className="font-wonk">Broadsheet</h1>
       <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
         <SelectTrigger><SelectValue /></SelectTrigger>
@@ -203,6 +208,7 @@ export function App() {
     const built = await verifyBuild(app);
     assert(/\.font-wonk\b/.test(built), "Built CSS is missing the registry utility");
     assert(/animation-timeline:\s*scroll\(root\)/.test(built), "Built CSS is missing the backdrop scroll timeline");
+    assert(/\[data-slot=["']?cursor-label["']?\]/.test(built), "Built CSS is missing the cursor label");
     assert(/background-color:\s*var\(--bs-action-primary\)/.test(built), "Built CSS does not use the action token");
   } finally {
     await server[Symbol.asyncDispose]();
