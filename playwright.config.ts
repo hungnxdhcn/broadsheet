@@ -2,9 +2,10 @@ import { defineConfig } from "@playwright/test";
 
 /**
  * Uses the system Chrome (`channel: "chrome"`) so no browser download is needed locally.
- * In CI, set PW_CHANNEL= (empty) after `playwright install chromium` to use the bundled build.
+ * In CI, set PW_CHANNEL= (empty) to use bundled Chromium in full-browser headless mode.
  */
-const channel = process.env["PW_CHANNEL"] ?? "chrome";
+const requestedChannel = process.env["PW_CHANNEL"];
+const channel = requestedChannel === "" ? "chromium" : requestedChannel ?? "chrome";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -16,7 +17,7 @@ export default defineConfig({
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled" } },
   use: {
     baseURL: "http://127.0.0.1:4173",
-    ...(channel ? { channel } : {}),
+    channel,
     trace: "retain-on-failure",
   },
   projects: [

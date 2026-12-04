@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { posix } from "node:path";
+import { join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { registryItemCssVarsSchema, registryItemSchema, registrySchema } from "shadcn/schema";
@@ -23,7 +23,7 @@ type CssNode =
 
 const root = new URL("../", import.meta.url);
 const tokensRoot = new URL("../../tokens/", import.meta.url);
-const output = new URL("../../../apps/docs/public/r/", import.meta.url);
+const defaultOutput = fileURLToPath(new URL("../../../apps/docs/public/r/", import.meta.url));
 const npmVersions = new Map(Object.entries({ ...packageJson.peerDependencies, ...packageJson.dependencies }));
 const itemSchemaUrl = "https://ui.shadcn.com/schema/registry-item.json";
 const registrySchemaUrl = "https://ui.shadcn.com/schema/registry.json";
@@ -183,7 +183,10 @@ function compileItem(
 }
 
 export function compileRegistry(args: string[], envBaseUrl?: string) {
-  const { values } = parseArgs({ args, options: { "base-url": { type: "string" } } });
+  const { values } = parseArgs({
+    args,
+    options: { "base-url": { type: "string" }, output: { type: "string" } },
+  });
   const baseUrl = registryBaseUrl(values["base-url"] ?? envBaseUrl);
   const tokenSource: unknown = JSON.parse(readFileSync(new URL("src/tokens.json", tokensRoot), "utf8"));
   const tokens = parseTokens(tokenSource);
@@ -198,15 +201,16 @@ export function compileRegistry(args: string[], envBaseUrl?: string) {
     })),
   };
   registrySchema.parse(registry);
-  return { registry, items };
+  return { registry, items, outputPath: values.output };
 }
 
 if (import.meta.main) {
-  const { registry, items } = compileRegistry(process.argv.slice(2), process.env.REGISTRY_BASE_URL);
+  const { registry, items, outputPath } = compileRegistry(process.argv.slice(2), process.env.REGISTRY_BASE_URL);
+  const output = resolve(outputPath ?? defaultOutput);
   mkdirSync(output, { recursive: true });
   for (const item of items) {
-    writeFileSync(new URL(`${item.name}.json`, output), `${JSON.stringify(item, null, 2)}\n`);
+    writeFileSync(join(output, `${item.name}.json`), `${JSON.stringify(item, null, 2)}\n`);
   }
-  writeFileSync(new URL("registry.json", output), `${JSON.stringify(registry, null, 2)}\n`);
-  console.log(`Built ${items.length} shadcn registry items in ${fileURLToPath(output)}`);
+  writeFileSync(join(output, "registry.json"), `${JSON.stringify(registry, null, 2)}\n`);
+  console.log(`Built ${items.length} shadcn registry items in ${output}`);
 }
