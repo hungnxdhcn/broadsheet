@@ -1,0 +1,37 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+async function scan(page: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  return results.violations.map((v) => `${v.id} (${v.impact ?? "n/a"}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`);
+}
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`axe, ${scheme} scheme`, () => {
+    test.use({ colorScheme: scheme });
+
+    test("page has no violations", async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      expect(await scan(page)).toEqual([]);
+    });
+
+    test("page with an open dialog has no violations", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Open dialog" }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+    });
+
+    test("form in its error state has no violations", async ({ page }) => {
+      await page.goto("/");
+      await page.getByRole("textbox", { name: "Email address" }).fill("not-an-email");
+      await page.getByRole("button", { name: "Subscribe" }).click();
+      await expect(page.getByText("Enter an address like")).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+    });
+  });
+}

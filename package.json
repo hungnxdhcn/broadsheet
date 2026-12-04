@@ -1,0 +1,30 @@
+{
+  "name": "broadsheet",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Broadsheet: an editorial, print-inspired React component library with design tokens.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "tokens": "pnpm --filter @broadsheet/tokens build",
+    "build": "pnpm --filter @broadsheet/tokens build && pnpm --filter @broadsheet/react build && pnpm --filter @broadsheet/docs build",
+    "dev": "pnpm --filter @broadsheet/docs dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "playwright test",
+    "lint:bans": "node scripts/check-bans.mjs",
+    "registry": "pnpm --filter @broadsheet/react registry:build",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0",
+    "@playwright/test": "^1.65.2",
+    "@axe-core/playwright": "^4.11.0",
+    "typescript": "^5.9.0",
+    "@types/node": "^24.0.0"
+  }
+}

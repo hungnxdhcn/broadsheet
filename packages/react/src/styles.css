@@ -1,0 +1,16 @@
+/*
+ * Broadsheet stylesheet for npm consumers.
+ * Import once: `import "@broadsheet/react/styles.css"`.
+ * It contains tokens, the Tailwind theme mapping and only the utilities the components use.
+ * No preflight/reset is included, so it will not restyle the host site.
+ */
+@import "../../tokens/dist/tokens.css";
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../../tokens/dist/theme.css";
+@import "./utilities.css";
+
+@source "./components";
+
+/* Utilities consumers are expected to use directly, even though no component references them. */
+@source inline("texture-grain reveal font-wonk font-display font-body font-label");

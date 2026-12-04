@@ -1,0 +1,25 @@
+{
+  "name": "@broadsheet/tokens",
+  "version": "0.1.0",
+  "description": "Design tokens for Broadsheet: DTCG source, CSS custom properties and a Tailwind v4 theme.",
+  "license": "MIT",
+  "type": "module",
+  "files": ["dist", "src/tokens.json"],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": ["*.css"],
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

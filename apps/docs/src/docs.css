@@ -1,0 +1,88 @@
+/* Layout for the docs site only. Colours, type and spacing come from Broadsheet tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bs-surface-default); }
+body {
+  margin: 0;
+  color: var(--bs-content-default);
+  font-family: var(--bs-font-body);
+  font-size: var(--bs-text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+a:hover { color: var(--bs-content-accent); }
+code { font-family: var(--bs-font-label); font-size: 0.85em; }
+
+.doc-skip {
+  position: absolute; left: 1rem; top: -4rem; z-index: 50;
+  padding: 0.75rem 1rem; background: var(--bs-surface-inverse); color: var(--bs-content-inverse);
+}
+.doc-skip:focus { top: 1rem; }
+
+.doc-page {
+  min-height: 100dvh;
+  padding: 0 clamp(1rem, 4vw, 3rem) 4rem;
+  max-width: 88rem;
+  margin: 0 auto;
+}
+
+.doc-masthead { padding-top: 1rem; }
+.doc-masthead-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
+  padding: 0.75rem 0;
+}
+.doc-nav { display: flex; gap: 1.5rem; font-family: var(--bs-font-label); font-size: var(--bs-text-label); text-transform: uppercase; letter-spacing: var(--bs-tracking-label); }
+.doc-theme { display: flex; gap: 0.5rem; }
+
+/* Hero: headline spans seven columns, the stamp breaks out of the grid once, copy sits bottom-right. */
+.doc-hero {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+  row-gap: 2rem;
+  padding: clamp(2.5rem, 7vw, 6rem) 0 clamp(3rem, 8vw, 7rem);
+  align-items: end;
+}
+.doc-hero-title { grid-column: 1 / span 9; }
+.doc-hero-stamp { grid-column: 10 / span 3; justify-self: end; align-self: start; padding-top: 1rem; transform: translateX(0.5rem); }
+.doc-hero-copy { grid-column: 6 / span 7; display: grid; gap: 1.75rem; }
+.doc-lead { font-size: var(--bs-text-lead); line-height: 1.4; margin: 0; max-width: 38ch; }
+.doc-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+
+.doc-section { padding-top: 0; margin-top: 3rem; }
+.doc-section-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; row-gap: 1.5rem; padding-top: 1.25rem; }
+.doc-section-grid > header { grid-column: 1 / span 4; }
+.doc-section-title { margin-top: 0.5rem; }
+.doc-specimen { grid-column: 6 / span 7; display: grid; gap: 1.5rem; align-content: start; }
+.doc-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.doc-form { display: grid; gap: 1.25rem; max-width: 26rem; justify-items: start; }
+.doc-form > :first-child { width: 100%; }
+.doc-dialog-actions { margin-top: 2rem; justify-content: flex-end; }
+
+.doc-plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem; }
+.doc-inverse-kicker { color: var(--bs-content-inverse); }
+.doc-inverse-heading { color: var(--bs-content-inverse); }
+
+.doc-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+.doc-swatches li { display: grid; gap: 0.5rem; }
+.doc-swatch { display: block; height: 4rem; border: 1px solid var(--bs-line-default); }
+.doc-type { display: grid; gap: 0.5rem; }
+.doc-type p { margin: 0; }
+.doc-type-display { font-family: var(--bs-font-display); font-size: var(--bs-text-h2); font-variation-settings: "opsz" 144, "WONK" 1; font-weight: 600; line-height: 1; letter-spacing: var(--bs-tracking-display); }
+.doc-type-label { font-family: var(--bs-font-label); font-size: var(--bs-text-label); text-transform: uppercase; letter-spacing: var(--bs-tracking-label); }
+
+.doc-code {
+  margin: 0; padding: 1.25rem; overflow-x: auto;
+  background: var(--bs-surface-inverse); color: var(--bs-content-inverse);
+  border: 1px solid var(--bs-line-default); box-shadow: var(--bs-shadow-hard);
+  font-size: 0.875rem; line-height: 1.7;
+}
+.doc-code:focus-visible { outline: 2px solid var(--bs-focus-ring); outline-offset: 3px; }
+
+.doc-footer { margin-top: 5rem; font-family: var(--bs-font-label); font-size: var(--bs-text-label); text-transform: uppercase; letter-spacing: var(--bs-tracking-label); }
+
+@media (max-width: 52rem) {
+  .doc-hero-title, .doc-hero-copy, .doc-section-grid > header, .doc-specimen { grid-column: 1 / -1; }
+  .doc-hero-stamp { grid-column: 1 / -1; justify-self: start; order: -1; padding-top: 0; transform: none; }
+}
