@@ -71,7 +71,7 @@ export function Halftone({ className, ...props }: HalftoneProps) {
             color = nextColor;
             context.fillStyle = color;
           }
-          context.globalAlpha = 0.10 + 0.16 * energy;
+          context.globalAlpha = 0.035 + 0.015 * energy;
           context.fillRect(x - size / 2, y - size / 2, size, size);
         }
       }

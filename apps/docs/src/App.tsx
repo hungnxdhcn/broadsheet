@@ -35,9 +35,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@broadsheet/react";
-import type { CursorVariant } from "@broadsheet/react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent } from "react";
+import { writeEffects } from "./effects";
+import type { Effects } from "./effects";
 import { applyTheme, readTheme } from "./theme";
 import type { ThemeChoice } from "./theme";
 
@@ -72,6 +73,49 @@ function ThemeSwitch() {
         </Button>
       ))}
     </div>
+  );
+}
+
+function EffectsPanel({ effects, onChange, initiallyExpanded }: {
+  effects: Effects;
+  onChange: (effects: Effects) => void;
+  initiallyExpanded: boolean;
+}) {
+  const [expanded, setExpanded] = useState(initiallyExpanded);
+  const controlsId = useId();
+  return (
+    <aside aria-label="Effects" className="doc-effects">
+      <Plate className="doc-effects-panel">
+        <div className="doc-effects-heading">
+          {expanded && <Kicker>Effects</Kicker>}
+          <Button size="sm" variant="secondary" aria-expanded={expanded} aria-controls={controlsId}
+            onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Hide effects" : "Effects"}
+          </Button>
+        </div>
+        <div id={controlsId} hidden={!expanded}>
+          <fieldset>
+            <legend>Cursor</legend>
+            <div className="doc-effects-options">
+              {CURSORS.map(([value, label]) => (
+                <Button key={value} size="sm" variant={effects.cursor === value ? "primary" : "secondary"}
+                  aria-pressed={effects.cursor === value} onClick={() => onChange({ ...effects, cursor: value })}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="doc-effects-options">
+            {(["grid", "halftone"] as const).map((layer) => (
+              <Button key={layer} size="sm" variant={effects[layer] ? "primary" : "secondary"}
+                aria-pressed={effects[layer]} onClick={() => onChange({ ...effects, [layer]: !effects[layer] })}>
+                {layer === "grid" ? "Grid" : "Halftone"}
+              </Button>
+            ))}
+          </div>
+        </div>
+      </Plate>
+    </aside>
   );
 }
 
@@ -142,18 +186,22 @@ function SignupForm() {
   );
 }
 
-export function App() {
-  const [cursor, setCursor] = useState<CursorVariant | "off">("off");
-  const [grid, setGrid] = useState(false);
-  const [halftone, setHalftone] = useState(false);
+export function App({ initialEffects, effectsExpanded }: { initialEffects: Effects; effectsExpanded: boolean }) {
+  const [effects, setEffects] = useState(initialEffects);
+  const { cursor, grid, halftone } = effects;
 
   return (
     <TooltipProvider delay={200}>
       {cursor !== "off" && <Cursor variant={cursor} />}
       <Backdrop grid={grid} />
+      {halftone && <Halftone className="fixed doc-halftone" />}
       <a href="#main" className="doc-skip">
         Skip to content
       </a>
+      <EffectsPanel effects={effects} initiallyExpanded={effectsExpanded} onChange={(next) => {
+        setEffects(next);
+        writeEffects(next);
+      }} />
       <div className="doc-page">
         <header className="doc-masthead">
           <Rule weight="double" />
@@ -171,7 +219,6 @@ export function App() {
 
         <main id="main">
           <section className="doc-hero" aria-labelledby="hero-title">
-            {halftone && <Halftone className="doc-halftone" />}
             <div className="doc-hero-title">
               <Heading id="hero-title" level={1} size="display">
                 Print, but you can press it.
@@ -304,29 +351,17 @@ npx shadcn@latest add https://YOUR-DOMAIN/r/button.json`}</code>
               Mount <code>Cursor</code> once near the page root. Ink replaces the pointer over page content.
               Guides shows page coordinates and keeps the system cursor.
             </p>
-            <div className="doc-cursor-options" role="group" aria-label="Cursor">
-              {CURSORS.map(([value, label]) => (
-                <Button key={value} size="sm" variant={cursor === value ? "primary" : "secondary"}
-                  aria-pressed={cursor === value} onClick={() => setCursor(value)}>
-                  {label}
-                </Button>
-              ))}
-            </div>
+            <pre className="doc-code" tabIndex={0}><code>{'<Cursor variant="ink" />'}</code></pre>
             <p className="doc-lead">
               Mount <code>Backdrop</code> to add paper grain. Set <code>grid</code> to add a print grid and crop marks.
             </p>
+            <pre className="doc-code" tabIndex={0}><code>{"<Backdrop grid />"}</code></pre>
             <p className="doc-lead">
-              Install <code>Halftone</code> from the registry. Put it in a positioned hero, away from paragraphs.
+              Install <code>Halftone</code> from the registry. Mount it in a positioned section, or use{" "}
+              <code>className="fixed"</code> to cover the viewport as these docs do. Layer it behind your content
+              and check text contrast against your background.
             </p>
-            <div className="doc-row">
-              <Button size="sm" variant={grid ? "primary" : "secondary"} aria-pressed={grid} onClick={() => setGrid(!grid)}>
-                Grid
-              </Button>
-              <Button size="sm" variant={halftone ? "primary" : "secondary"} aria-pressed={halftone}
-                onClick={() => setHalftone(!halftone)}>
-                Halftone
-              </Button>
-            </div>
+            <pre className="doc-code" tabIndex={0}><code>{'<Halftone className="fixed" />'}</code></pre>
           </Section>
         </main>
 

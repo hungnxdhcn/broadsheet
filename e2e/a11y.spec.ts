@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { openEffectsPanel, seedEffectsOff } from "./effects";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
@@ -14,6 +15,7 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme });
 
     test("page has no violations", async ({ page }) => {
+      await seedEffectsOff(page);
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
       expect(await scan(page)).toEqual([]);
@@ -21,9 +23,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     test("page with the cursor, grid and halftone enabled has no violations", async ({ page, isMobile }) => {
       await page.goto("/");
-      await page.getByRole("button", { name: "Ink", exact: true }).click();
-      await page.getByRole("button", { name: "Grid", exact: true }).click();
-      await page.getByRole("button", { name: "Halftone", exact: true }).click();
+      await openEffectsPanel(page);
       await expect(page.locator("html[data-bs-cursor=ink]")).toHaveCount(isMobile ? 0 : 1);
       await expect(page.locator('[data-slot="backdrop-grid"]')).toBeVisible();
       await expect(page.locator('[data-slot="halftone"] canvas')).toBeVisible();
@@ -32,6 +32,7 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     test("page with an open dialog has no violations", async ({ page }) => {
+      await seedEffectsOff(page);
       await page.goto("/");
       await page.getByRole("button", { name: "Open dialog" }).click();
       const dialog = page.getByRole("dialog");
@@ -44,6 +45,7 @@ for (const scheme of ["light", "dark"] as const) {
     // Those guards are focus sentinels, not reachable content, and the listbox sits outside any landmark.
     // Both rules are skipped only for this state. Everything else still runs, and the closed page is scanned in full.
     test("page with an open select has no violations beyond Base UI's portal sentinels", async ({ page }) => {
+      await seedEffectsOff(page);
       await page.goto("/");
       await page.getByRole("combobox", { name: "Edition" }).click();
       await expect(page.getByRole("listbox")).toBeVisible();
@@ -51,6 +53,7 @@ for (const scheme of ["light", "dark"] as const) {
     });
 
     test("form in its error state has no violations", async ({ page }) => {
+      await seedEffectsOff(page);
       await page.goto("/");
       await page.getByRole("textbox", { name: "Email address" }).fill("not-an-email");
       await page.getByRole("button", { name: "Subscribe" }).click();

@@ -30,15 +30,22 @@ code { font-family: var(--bs-font-label); font-size: 0.85em; }
 .doc-masthead { padding-top: 1rem; }
 .doc-masthead-row {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem;
-  padding: 0.75rem 0;
+  padding: 0.75rem 14.5rem 0.75rem 0;
 }
 .doc-nav { display: flex; gap: 1.5rem; font-family: var(--bs-font-label); font-size: var(--bs-text-label); text-transform: uppercase; letter-spacing: var(--bs-tracking-label); }
 .doc-theme { display: flex; gap: 0.5rem; }
 
+.doc-effects { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 20; max-width: calc(100% - 1.5rem); }
+.doc-effects .doc-effects-panel { padding: 0.5rem; box-shadow: var(--bs-shadow-hard-sm); }
+.doc-effects-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.doc-effects-heading:has([aria-expanded="true"]) { min-width: 13rem; }
+.doc-effects fieldset { margin: 0.25rem 0 0.5rem; padding: 0; border: 0; min-inline-size: 0; }
+.doc-effects legend { padding: 0; font-family: var(--bs-font-label); font-size: var(--bs-text-label); }
+.doc-effects-options { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.doc-halftone { z-index: -5; }
+
 /* Hero: headline spans seven columns, the stamp breaks out of the grid once, copy sits bottom-right. */
 .doc-hero {
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 1.5rem;
@@ -46,7 +53,6 @@ code { font-family: var(--bs-font-label); font-size: 0.85em; }
   padding: clamp(2.5rem, 7vw, 6rem) 0 clamp(3rem, 8vw, 7rem);
   align-items: end;
 }
-.doc-halftone { z-index: -1; }
 .doc-hero-title { grid-column: 1 / span 9; }
 .doc-hero-stamp { grid-column: 10 / span 3; justify-self: end; align-self: start; padding-top: 1rem; transform: translateX(0.5rem); }
 .doc-hero-copy { grid-column: 6 / span 7; display: grid; gap: 1.75rem; }
@@ -86,9 +92,10 @@ a:not([data-slot]):focus-visible,
 
 .doc-footer { margin-top: 5rem; }
 .doc-select { display: flex; flex-direction: column; gap: 0.5rem; max-width: 26rem; }
-.doc-cursor-options { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 
 @media (max-width: 52rem) {
+  .doc-masthead-row { padding-right: 0; }
+  .doc-masthead-row > [data-slot="kicker"] { margin-right: 5rem; }
   .doc-hero-title, .doc-hero-copy, .doc-section-grid > header, .doc-specimen { grid-column: 1 / -1; }
   .doc-hero-stamp { grid-column: 1 / -1; justify-self: start; order: -1; padding-top: 0; transform: none; }
 }

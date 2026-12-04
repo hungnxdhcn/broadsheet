@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { openEffectsPanel, seedEffectsOff } from "./effects";
 
 test("grain follows the theme and the grid is opt-in", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await seedEffectsOff(page);
   await page.goto("/");
 
   const grain = page.locator('[data-slot="backdrop-grain"]');
@@ -17,6 +19,7 @@ test("grain follows the theme and the grid is opt-in", async ({ page }) => {
   await expect(grain).toHaveCSS("filter", "invert(1)");
 
   await expect(grid).toHaveCount(0);
+  await openEffectsPanel(page);
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(grid.locator("svg")).toHaveCSS("animation-name", "none");
@@ -34,6 +37,7 @@ test("grain follows the theme and the grid is opt-in", async ({ page }) => {
 test("light print grid at the top of the page", async ({ page, isMobile }) => {
   test.skip(isMobile, "The desktop baseline covers the print grid and its crop marks.");
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await seedEffectsOff(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 0));

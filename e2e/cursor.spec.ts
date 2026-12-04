@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { seedEffectsOff } from "./effects";
 
 async function moveTo(page: Page, target: Locator) {
   await target.scrollIntoViewIfNeeded();
@@ -8,7 +9,8 @@ async function moveTo(page: Page, target: Locator) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 }
 
-test("the stylesheet leaves the system cursor alone by default", async ({ page }) => {
+test("the stylesheet leaves the system cursor alone without a mounted cursor", async ({ page }) => {
+  await seedEffectsOff(page);
   await page.goto("/");
   await expect(page.locator("html[data-bs-cursor]")).toHaveCount(0);
   await expect(page.locator('a[href="#components"]').filter({ hasText: "See the specimens" })).toHaveCSS("cursor", "pointer");
@@ -16,6 +18,7 @@ test("the stylesheet leaves the system cursor alone by default", async ({ page }
 
 test("ink responds to mouse movement and press while native targets keep their cursor", async ({ page, isMobile }) => {
   test.skip(isMobile, "Ink expects a fine pointer that can hover.");
+  await seedEffectsOff(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Ink", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-bs-cursor", "ink");
@@ -80,7 +83,6 @@ test("guides report page coordinates and keep the system cursor", async ({ page,
 test("ink does not replace the pointer under reduced motion or on touch", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Ink", exact: true }).click();
   const active = page.locator("html[data-bs-cursor]");
   const cursor = page.locator('[data-slot="cursor"]');
   await expect(active).toHaveCount(0);

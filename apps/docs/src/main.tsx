@@ -7,12 +7,13 @@ import "./docs.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { readEffects } from "./effects";
 
 const container = document.getElementById("root");
 if (container === null) throw new Error("Missing #root element in index.html");
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <App initialEffects={readEffects()} effectsExpanded={!window.matchMedia("(max-width: 52rem)").matches} />
   </StrictMode>,
 );

@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { seedEffectsOff } from "./effects";
+
+test.beforeEach(async ({ page }) => {
+  await seedEffectsOff(page);
+});
 
 for (const scheme of ["light", "dark"] as const) {
   test(`full page, ${scheme}`, async ({ page }) => {
