@@ -58,9 +58,11 @@ describe("Broadsheet shadcn registry", () => {
         expect(file.type).toBe(entry.type);
         expect(file.content?.trim()).toBeTruthy();
       }
-      expect(emitted.registryDependencies).toEqual(entry.type === "registry:ui" || entry.type === "registry:block"
+      const dependencies = entry.type === "registry:ui" || entry.type === "registry:block"
         ? ["@broadsheet/broadsheet-theme", "@broadsheet/utils"]
-        : []);
+        : [];
+      if (entry.name === "marquee") dependencies.push("@broadsheet/button");
+      expect(emitted.registryDependencies).toEqual(dependencies);
     }
   });
 

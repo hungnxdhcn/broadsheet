@@ -56,52 +56,33 @@ test("reduced motion keeps the dot field static without blocking theme and size 
   await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.width)).toBe(2 * (viewport.width - 30));
 });
 
-async function strongestDotContrast(page: Page, canvas: Locator, text: Locator) {
-  await text.scrollIntoViewIfNeeded();
-  const { x, y, color } = await text.evaluate((element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    let line = range.getClientRects()[0];
-    if (!line) throw new Error("Missing text bounds");
-    const nearestDot = (point: number, origin: number) => origin + Math.round((point - origin) / 22) * 22;
-    const dotY = () => nearestDot(line.top + line.height / 2, (window.scrollY * 0.12) % 22 - 11);
-    if (dotY() < line.top || dotY() > line.bottom) {
-      window.scrollBy(0, Math.round((line.top + line.height / 2 - dotY()) / 1.12));
-      line = range.getClientRects()[0];
-    }
-    const x = nearestDot(line.left + line.width / 2, 11);
-    const y = dotY();
-    if (x < line.left || x > line.right || y < line.top || y > line.bottom) {
-      throw new Error("The strongest dot does not overlap the text line");
-    }
-    return {
-      x,
-      y,
-      color: getComputedStyle(element).color,
-    };
-  });
-
+async function strongestDotContrast(
+  page: Page, canvas: Locator, { x, y, color }: { x: number; y: number; color: string }, hide: string,
+) {
   const before = (await dotPixel(canvas, x, y))[3] ?? 0;
   await page.mouse.move(x, y);
   await expect.poll(async () => (await dotPixel(canvas, x, y))[3]).toBeGreaterThan(before);
   const png = await page.screenshot({
-    scale: "css",
-    style: '[data-contrast-sample], [data-slot="cursor"] { visibility: hidden }',
+    scale: "device",
+    style: `${hide}, [data-slot="cursor"] { visibility: hidden }`,
   });
   const { foreground, backgrounds } = await page.evaluate(async ({ image, x, y, color }) => {
     const blob = await (await fetch(`data:image/png;base64,${image}`)).blob();
     const screenshot = await createImageBitmap(blob);
+    const scale = screenshot.width / window.innerWidth;
+    const radius = Math.round(2 * scale);
+    const size = 2 * radius + 1;
     const swatches = document.createElement("canvas");
-    swatches.width = 6;
-    swatches.height = 5;
+    swatches.width = size + 1;
+    swatches.height = size;
     const ctx = swatches.getContext("2d");
     if (!ctx) throw new Error("Missing canvas context");
-    ctx.drawImage(screenshot, Math.round(x) - 2, Math.round(y) - 2, 5, 5, 0, 0, 5, 5);
+    ctx.drawImage(screenshot, Math.round(x * scale) - radius, Math.round(y * scale) - radius, size, size, 0, 0, size, size);
     ctx.fillStyle = color;
-    ctx.fillRect(5, 0, 1, 1);
-    const foreground = Array.from(ctx.getImageData(5, 0, 1, 1).data).slice(0, 3);
-    const pixels = ctx.getImageData(0, 0, 5, 5).data;
-    const backgrounds = Array.from({ length: 25 }, (_, i) => Array.from(pixels.slice(4 * i, 4 * i + 3)));
+    ctx.fillRect(size, 0, 1, 1);
+    const foreground = Array.from(ctx.getImageData(size, 0, 1, 1).data).slice(0, 3);
+    const pixels = ctx.getImageData(0, 0, size, size).data;
+    const backgrounds = Array.from({ length: size * size }, (_, i) => Array.from(pixels.slice(4 * i, 4 * i + 3)));
     screenshot.close();
     return { foreground, backgrounds };
   }, { image: png.toString("base64"), x, y, color });
@@ -115,6 +96,32 @@ async function strongestDotContrast(page: Page, canvas: Locator, text: Locator) 
     const paper = luminance(rgb);
     return (Math.max(ink, paper) + 0.05) / (Math.min(ink, paper) + 0.05);
   }));
+}
+
+async function dotOnText(text: Locator) {
+  await text.scrollIntoViewIfNeeded();
+  return text.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const firstLine = () => {
+      const line = range.getClientRects()[0];
+      if (!line) throw new Error("Missing text bounds");
+      return line;
+    };
+    const nearestDot = (point: number, origin: number) => origin + Math.round((point - origin) / 22) * 22;
+    const dotY = (line: DOMRect) => nearestDot(line.top + line.height / 2, (window.scrollY * 0.12) % 22 - 11);
+    let line = firstLine();
+    if (dotY(line) < line.top || dotY(line) > line.bottom) {
+      window.scrollBy(0, Math.round((line.top + line.height / 2 - dotY(line)) / 1.12));
+      line = firstLine();
+    }
+    const x = nearestDot(line.left + line.width / 2, 11);
+    const y = dotY(line);
+    if (x < line.left || x > line.right || y < line.top || y > line.bottom) {
+      throw new Error("The strongest dot does not overlap the text line");
+    }
+    return { x, y, color: getComputedStyle(element).color };
+  });
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
@@ -134,10 +141,17 @@ for (const colorScheme of ["light", "dark"] as const) {
     for (const [label, text] of Object.entries(samples)) {
       await page.mouse.move(1, 1);
       await text.evaluate((element) => element.setAttribute("data-contrast-sample", ""));
-      const ratio = await strongestDotContrast(page, canvas, text);
+      const dot = await dotOnText(text);
+      const ratio = await strongestDotContrast(page, canvas, dot, "[data-contrast-sample]");
       await text.evaluate((element) => element.removeAttribute("data-contrast-sample"));
       console.log(`${colorScheme} ${label}: ${ratio.toFixed(2)}:1`);
       expect.soft(ratio, `${colorScheme} ${label}`).toBeGreaterThanOrEqual(4.5);
     }
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const color = await samples.muted.evaluate((element) => getComputedStyle(element).color);
+    const ratio = await strongestDotContrast(page, canvas, { x: 385, y: 451, color }, ".doc-page, .doc-effects");
+    console.log(`${colorScheme} muted over a grid rule: ${ratio.toFixed(2)}:1`);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 }

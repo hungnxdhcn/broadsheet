@@ -53,11 +53,112 @@
   opacity: 1;
 }
 
+.bs-marquee {
+  display: flex;
+  align-items: center;
+}
+
+.bs-marquee-viewport {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.bs-marquee-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  list-style: none;
+}
+
+.bs-marquee-group > li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 0.5rem;
+}
+
+.bs-marquee-group > li::after {
+  content: "";
+  width: 0.25rem;
+  height: 0.25rem;
+  background-color: var(--bs-content-accent);
+  flex: none;
+}
+
+.bs-marquee-group > li:last-child::after,
+.bs-marquee-copy,
+.bs-marquee-pause {
+  display: none;
+}
+
 @keyframes bs-grid-drift {
   to { transform: translateY(-192px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes bs-marquee-scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(var(--bs-marquee-shift, -50%)); }
+  }
+
+  .bs-marquee-viewport:has(:where(.bs-marquee-copy[inert])) {
+    overflow: clip;
+  }
+
+  .bs-marquee-viewport:has(:where(.bs-marquee-copy[inert])) .bs-marquee-track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: bs-marquee-scroll var(--bs-marquee-duration, 40s) linear infinite;
+  }
+
+  .bs-marquee-viewport:dir(rtl) .bs-marquee-track {
+    --bs-marquee-shift: 50%;
+  }
+
+  .bs-marquee-viewport:has(:where(.bs-marquee-copy[inert])) .bs-marquee-group {
+    display: flex;
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    white-space: nowrap;
+  }
+
+  .bs-marquee-viewport:has(:where(.bs-marquee-copy[inert])) .bs-marquee-group > li:last-child::after {
+    display: block;
+  }
+
+  .bs-marquee:has(:where(.bs-marquee-copy[inert])) .bs-marquee-pause {
+    display: inline-flex;
+    margin: 0.375rem 0.5rem 0.5rem;
+  }
+
+  .bs-marquee[data-reverse] .bs-marquee-track {
+    animation-direction: reverse;
+  }
+
+  .bs-marquee[data-paused] .bs-marquee-track,
+  .bs-marquee-viewport:focus-within .bs-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .bs-marquee-viewport:has(:where(.bs-marquee-copy[inert])):focus-within {
+    overflow-x: auto;
+  }
+
+  .bs-marquee-viewport:focus-within .bs-marquee-track {
+    transform: none !important;
+  }
+
+  @media (hover: hover) {
+    .bs-marquee:hover .bs-marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
   @supports (animation-timeline: scroll(root)) {
     .bs-backdrop-grid {
       animation: bs-grid-drift linear both;

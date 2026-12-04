@@ -72,6 +72,10 @@
       "types": "./dist/cursor.d.ts",
       "import": "./dist/cursor.js"
     },
+    "./marquee": {
+      "types": "./dist/marquee.d.ts",
+      "import": "./dist/marquee.js"
+    },
     "./styles.css": {
       "types": "./styles.d.css.ts",
       "default": "./dist/styles.css"

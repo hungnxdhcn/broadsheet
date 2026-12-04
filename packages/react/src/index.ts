@@ -17,4 +17,6 @@ export { Backdrop } from "./components/backdrop";
 export type { BackdropProps } from "./components/backdrop";
 export { Cursor } from "./components/cursor";
 export type { CursorProps, CursorVariant } from "./components/cursor";
+export { Marquee } from "./components/marquee";
+export type { MarqueeProps } from "./components/marquee";
 export { cn } from "./lib/utils";

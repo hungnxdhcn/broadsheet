@@ -10,7 +10,7 @@ const has = (classes: string, token: string): boolean => classes.split(/\s+/).in
 describe("cn with Broadsheet token utilities", () => {
   it("keeps font family, size, colour and variation axes together on display headings", () => {
     const out = cn(headingVariants({ size: "display" }));
-    for (const c of ["font-display", "text-content", "text-display", "font-wonk", "font-semibold", "tracking-display"]) {
+    for (const c of ["font-display", "text-content", "text-display", "text-balance", "font-wonk", "font-semibold", "tracking-display"]) {
       expect(has(out, c), `${c} must survive in: ${out}`).toBe(true);
     }
   });

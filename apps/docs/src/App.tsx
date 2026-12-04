@@ -17,6 +17,7 @@ import {
   Heading,
   Input,
   Kicker,
+  Marquee,
   Plate,
   Rule,
   Select,
@@ -35,6 +36,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@broadsheet/react";
+import { version } from "@broadsheet/react/package.json";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { writeEffects } from "./effects";
@@ -193,7 +195,7 @@ export function App({ initialEffects, effectsExpanded }: { initialEffects: Effec
   return (
     <TooltipProvider delay={200}>
       {cursor !== "off" && <Cursor variant={cursor} />}
-      <Backdrop grid={grid} />
+      <Backdrop grid={grid} className={grid || halftone ? "doc-backdrop-dimmed" : undefined} />
       {halftone && <Halftone className="fixed doc-halftone" />}
       <a href="#main" className="doc-skip">
         Skip to content
@@ -214,8 +216,15 @@ export function App({ initialEffects, effectsExpanded }: { initialEffects: Effec
             </nav>
             <ThemeSwitch />
           </div>
-          <Rule weight="hairline" />
         </header>
+        <Marquee role="region" aria-label="Broadsheet ticker" className="doc-ticker">
+          <span>v{version}</span>
+          <span>Square corners</span>
+          <span>Hairline rules</span>
+          <span>Hard shadows</span>
+          <span>Base UI underneath</span>
+          <a href="#tokens">Tokens on top</a>
+        </Marquee>
 
         <main id="main">
           <section className="doc-hero" aria-labelledby="hero-title">
@@ -362,6 +371,14 @@ npx shadcn@latest add https://YOUR-DOMAIN/r/button.json`}</code>
               and check text contrast against your background.
             </p>
             <pre className="doc-code" tabIndex={0}><code>{'<Halftone className="fixed" />'}</code></pre>
+            <p className="doc-lead">
+              Use <code>Marquee</code> for a ticker of short text or links. Set <code>speed</code> in seconds per loop.
+              Readers can pause it, and it stays still when reduced motion is on.
+            </p>
+            <pre className="doc-code" tabIndex={0}><code>{`<Marquee speed={40}>
+  <span>Morning edition</span>
+  <span>Weekend edition</span>
+</Marquee>`}</code></pre>
           </Section>
         </main>
 

@@ -3,7 +3,7 @@ import type { VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-export const headingVariants = cva("m-0 font-display text-content", {
+export const headingVariants = cva("m-0 text-balance font-display text-content", {
   variants: {
     size: {
       display: "text-display leading-[0.9] tracking-display font-wonk font-semibold",
