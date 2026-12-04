@@ -2,22 +2,25 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { TokenError, buildThemeCss, buildTokensCss, cssVarName, flatten, resolveLiteral, validate } from "../src/build-css.ts";
-import type { Mode, Token, TokenDocument } from "../src/build-css.ts";
+import { buildThemeCss, buildTokensCss, buildTwMergeGroups, resolveLiteral } from "../src/build-css.ts";
+import { TokenError, parseTokens } from "../src/schema.ts";
+import type { Mode } from "../src/schema.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const doc = JSON.parse(readFileSync(resolve(here, "../src/tokens.json"), "utf8")) as TokenDocument;
-const tokens = flatten(doc);
+const doc: unknown = JSON.parse(readFileSync(resolve(here, "../src/tokens.json"), "utf8"));
+const tokens = parseTokens(doc);
+
+const dtcg = (type: string, value: unknown) => ({ $type: type, $value: value });
+const broadsheet = (options: Record<string, unknown>) => ({ $extensions: { broadsheet: options } });
 
 /** OKLCH -> linear sRGB (Björn Ottosson's OKLab matrices), clamped to the sRGB gamut. */
-function oklchToLinearSrgb([l, c, h]: readonly number[]): [number, number, number] {
-  const hr = ((h ?? 0) * Math.PI) / 180;
-  const a = (c ?? 0) * Math.cos(hr);
-  const b = (c ?? 0) * Math.sin(hr);
-  const L = l ?? 0;
-  const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s_ = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+function oklchToLinearSrgb([l, c, h]: readonly [number, number, number]): [number, number, number] {
+  const hr = (h * Math.PI) / 180;
+  const a = c * Math.cos(hr);
+  const b = c * Math.sin(hr);
+  const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s_ = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
   const clamp = (x: number): number => Math.min(1, Math.max(0, x));
   return [
     clamp(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_),
@@ -29,8 +32,11 @@ function oklchToLinearSrgb([l, c, h]: readonly number[]): [number, number, numbe
 const luminance = (rgb: readonly [number, number, number]): number => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
 
 function colorOf(path: string, mode: Mode): number {
-  const v = resolveLiteral(tokens, path, mode) as { components: number[] };
-  return luminance(oklchToLinearSrgb(v.components));
+  const color = resolveLiteral(tokens, path, mode);
+  if (typeof color !== "object" || !("colorSpace" in color) || color.colorSpace !== "oklch") {
+    throw new Error(`Expected an OKLCH color for ${path}`);
+  }
+  return luminance(oklchToLinearSrgb(color.components));
 }
 
 function contrast(fg: string, bg: string, mode: Mode): number {
@@ -40,48 +46,82 @@ function contrast(fg: string, bg: string, mode: Mode): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-describe("token integrity", () => {
-  it("validates the shipped document", () => {
-    expect(() => validate(tokens)).not.toThrow();
+describe("DTCG boundary", () => {
+  it("inherits a group's type and records CSS variable names", () => {
+    const records = parseTokens({ semantic: { $type: "number", n: { $value: 1 } } });
+    expect(records).toMatchObject([{ path: "semantic.n", cssVar: "--bs-n", type: "number", value: 1 }]);
   });
 
-  it("every Tailwind-mapped token has a unique name that avoids the `text` colour namespace", () => {
-    const names = tokens.map((t) => t.ext.tailwind).filter((n): n is string => n !== undefined);
-    expect(new Set(names).size).toBe(names.length);
-    expect(names.filter((n) => n.startsWith("color-text"))).toEqual([]);
+  it.each([
+    { type: "color", value: { colorSpace: "oklch", components: [0.5, 0.1] }, error: /three finite components/ },
+    { type: "color", value: { colorSpace: "srgb", components: [0, "0", 0] }, error: /three finite components/ },
+    { type: "color", value: { colorSpace: "srgb", components: [0, 0, 0], alpha: -0.5 }, error: /color alpha/ },
+    { type: "dimension", value: { value: 1, unit: "miles" }, error: /dimension with unit/ },
+    { type: "duration", value: { value: 1, unit: "px" }, error: /duration with unit/ },
+    { type: "cubicBezier", value: [0, 1, 0], error: /four finite numbers/ },
+    { type: "cubicBezier", value: [0, 1, 1.1, 1], error: /x coordinates/ },
+    { type: "fontFamily", value: [], error: /font family/ },
+    { type: "fontWeight", value: 0, error: /fontWeight from 1 to 1000/ },
+    { type: "number", value: Infinity, error: /finite number/ },
+    { type: "shadow", value: [], error: /at least one shadow layer/ },
+  ])("rejects malformed $type literals ($error)", ({ type, value, error }) => {
+    expect(() => parseTokens({ semantic: { invalid: dtcg(type, value) } })).toThrow(error);
   });
 
-  it("components can never reach primitives: no Tailwind mapping for primitive tokens", () => {
-    const leaked = tokens.filter((t) => t.path.startsWith("primitive.") && t.ext.tailwind !== undefined);
-    expect(leaked.map((t) => t.path)).toEqual([]);
+  it("rejects missing and unsupported types", () => {
+    expect(() => parseTokens({ group: { orphan: { $value: 1 } } })).toThrow(/no \$type/);
+    expect(() => parseTokens({ group: { $type: "typo", invalid: { $value: 1 } } })).toThrow(/unsupported \$type "typo"/);
   });
 
-  it("rejects an alias to a missing token", () => {
-    const bad: Token[] = [
-      { path: "semantic.a", type: "color", value: "{primitive.nope}", description: undefined, ext: {} },
-    ];
-    expect(() => validate(bad)).toThrow(TokenError);
-    expect(() => validate(bad)).toThrow(/does not exist/);
+  it("rejects invalid dark overrides even with custom CSS", () => {
+    const invalid = { ...dtcg("number", 0), ...broadsheet({ css: "0", mode: { dark: "wrong" } }) };
+    expect(() => parseTokens({ semantic: { invalid } })).toThrow(/semantic\.invalid \(dark\): expected a finite number/);
   });
 
-  it("rejects circular aliases", () => {
-    const bad: Token[] = [
-      { path: "semantic.a", type: "color", value: "{semantic.b}", description: undefined, ext: {} },
-      { path: "semantic.b", type: "color", value: "{semantic.a}", description: undefined, ext: {} },
-    ];
-    expect(() => validate(bad)).toThrow(/circular alias/);
+  it("rejects invalid paths and duplicate CSS variables and Tailwind mappings", () => {
+    expect(() => parseTokens({ "semantic.a": dtcg("number", 0) })).toThrow(/invalid token path segment/);
+    expect(() => parseTokens({
+      semantic: { "a-b": dtcg("number", 0), a: { b: dtcg("number", 1) } },
+    })).toThrow(/CSS variable --bs-a-b already used/);
+
+    const mapped = { ...dtcg("number", 0), ...broadsheet({ tailwind: "example" }) };
+    expect(() => parseTokens({ semantic: { a: mapped, b: mapped } })).toThrow(/Tailwind name example already used/);
+  });
+
+  it("rejects Tailwind mappings on primitive tokens", () => {
+    const leaked = { ...dtcg("number", 0), ...broadsheet({ tailwind: "example" }) };
+    expect(() => parseTokens({ primitive: { leaked } })).toThrow(/primitive tokens cannot declare tailwind/);
+  });
+
+  it("rejects a missing alias target", () => {
+    expect(() => parseTokens({ semantic: { a: dtcg("color", "{primitive.nope}") } })).toThrow(
+      new TokenError(["semantic.a: alias {primitive.nope} does not exist"]),
+    );
+  });
+
+  it("rejects circular aliases including dark overrides", () => {
+    expect(() => parseTokens({
+      semantic: {
+        a: { ...dtcg("number", 1), ...broadsheet({ mode: { dark: "{semantic.b}" } }) },
+        b: dtcg("number", "{semantic.a}"),
+      },
+    })).toThrow(/circular alias: semantic\.a -> semantic\.b -> semantic\.a/);
   });
 
   it("rejects an alias whose type differs from its target", () => {
-    const bad: Token[] = [
-      { path: "primitive.d", type: "dimension", value: { value: 1, unit: "px" }, description: undefined, ext: {} },
-      { path: "semantic.c", type: "color", value: "{primitive.d}", description: undefined, ext: {} },
-    ];
-    expect(() => validate(bad)).toThrow(/aliases \{primitive\.d\} of type dimension/);
+    expect(() => parseTokens({
+      primitive: { d: dtcg("dimension", { value: 1, unit: "px" }) },
+      semantic: { c: dtcg("color", "{primitive.d}") },
+    })).toThrow(/type color aliases \{primitive\.d\} of type dimension/);
   });
 
-  it("rejects a token with no $type anywhere in its ancestry", () => {
-    expect(() => flatten({ group: { orphan: { $value: 1 } } })).toThrow(/no \$type/);
+  it("validates the target type of aliases inside shadow layers", () => {
+    const px = { value: 1, unit: "px" };
+    const layer = { offsetX: px, offsetY: px, blur: px, spread: px, color: "{primitive.d}" };
+    expect(() => parseTokens({
+      primitive: { d: dtcg("dimension", px) },
+      semantic: { shadow: dtcg("shadow", [layer]) },
+    })).toThrow(/type color aliases \{primitive\.d\} of type dimension/);
   });
 });
 
@@ -113,11 +153,31 @@ describe("generated CSS", () => {
     expect(theme).toContain("@theme inline {");
     expect(theme).toContain("--color-surface: var(--bs-surface-default);");
     expect(theme).not.toContain("--bs-color-paper");
+    expect(theme).not.toContain("--color-text");
+  });
+});
+
+describe("Tailwind merge groups", () => {
+  it("generates class groups from the shipped theme", () => {
+    expect(buildTwMergeGroups(tokens)).toEqual({
+      "font-size": [{ text: ["label", "small", "body", "lead", "h2", "h1", "display"] }],
+      "font-family": [{ font: ["display", "body", "label"] }],
+      shadow: [{ shadow: ["hard-sm", "hard", "hard-lg"] }],
+      tracking: [{ tracking: ["label", "display"] }],
+      ease: [{ ease: ["out-quint", "press"] }],
+    });
   });
 
-  it("derives CSS variable names from paths", () => {
-    expect(cssVarName("semantic.content.muted")).toBe("--bs-content-muted");
-    expect(cssVarName("primitive.color.ink.900")).toBe("--bs-color-ink-900");
+  it("derives new suffixes and omits unrelated tokens and empty groups", () => {
+    const dimension = dtcg("dimension", { value: 1, unit: "rem" });
+    const synthetic = parseTokens({
+      semantic: {
+        heading: { ...dimension, ...broadsheet({ tailwind: "text-extra-large" }) },
+        radius: { ...dimension, ...broadsheet({ tailwind: "radius-pill" }) },
+        unmapped: dimension,
+      },
+    });
+    expect(buildTwMergeGroups(synthetic)).toEqual({ "font-size": [{ text: ["extra-large"] }] });
   });
 });
 

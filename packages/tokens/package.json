@@ -9,6 +9,7 @@
     "./tokens.css": "./dist/tokens.css",
     "./theme.css": "./dist/theme.css",
     "./tokens.json": "./dist/tokens.json",
+    "./tw-merge-groups.json": "./dist/tw-merge-groups.json",
     "./package.json": "./package.json"
   },
   "sideEffects": ["*.css"],
