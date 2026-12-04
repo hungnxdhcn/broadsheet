@@ -165,11 +165,12 @@ async function smokeRegistry(temp) {
     await install(app);
     await run(join(root, "packages/react/node_modules/.bin/shadcn"), [
       "add", `${base}/button.json`, `${base}/dialog.json`, `${base}/select.json`, `${base}/footer.json`,
-      `${base}/backdrop.json`, `${base}/cursor.json`, "--yes", "--cwd", app,
+      `${base}/backdrop.json`, `${base}/cursor.json`, `${base}/halftone.json`, "--yes", "--cwd", app,
     ], { cwd: app });
 
     for (const file of ["src/components/ui/button.tsx", "src/components/ui/dialog.tsx", "src/components/ui/select.tsx",
-      "src/components/ui/backdrop.tsx", "src/components/ui/cursor.tsx", "src/components/footer.tsx", "src/lib/utils.ts"]) {
+      "src/components/ui/backdrop.tsx", "src/components/ui/cursor.tsx", "src/components/footer.tsx",
+      "src/components/halftone.tsx", "src/lib/utils.ts"]) {
       assert((await stat(join(app, file))).isFile(), `Registry did not install ${file}`);
     }
     const css = await readFile(stylesheet, "utf8");
@@ -186,13 +187,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Backdrop } from "@/components/ui/backdrop";
 import { Cursor } from "@/components/ui/cursor";
 import { Footer } from "@/components/footer";
+import { Halftone } from "@/components/halftone";
 import "./index.css";
 
 export function App() {
   return (
-    <main>
+    <main className="relative">
       <Backdrop grid />
       <Cursor variant="guides" />
+      <Halftone />
       <h1 className="font-wonk">Broadsheet</h1>
       <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
         <SelectTrigger><SelectValue /></SelectTrigger>

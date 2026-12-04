@@ -37,6 +37,8 @@ code { font-family: var(--bs-font-label); font-size: 0.85em; }
 
 /* Hero: headline spans seven columns, the stamp breaks out of the grid once, copy sits bottom-right. */
 .doc-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 1.5rem;
@@ -44,6 +46,7 @@ code { font-family: var(--bs-font-label); font-size: 0.85em; }
   padding: clamp(2.5rem, 7vw, 6rem) 0 clamp(3rem, 8vw, 7rem);
   align-items: end;
 }
+.doc-halftone { z-index: -1; }
 .doc-hero-title { grid-column: 1 / span 9; }
 .doc-hero-stamp { grid-column: 10 / span 3; justify-self: end; align-self: start; padding-top: 1rem; transform: translateX(0.5rem); }
 .doc-hero-copy { grid-column: 6 / span 7; display: grid; gap: 1.75rem; }

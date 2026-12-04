@@ -51,4 +51,11 @@ export const REGISTRY_MANIFEST: readonly RegistryManifestEntry[] = [
     description: "An editorial site footer with a wordmark, link columns and small print. Copy and edit it.",
     files: ["src/blocks/footer.tsx"],
   },
+  {
+    name: "halftone",
+    type: "registry:block",
+    title: "Halftone",
+    description: "A square-dot canvas field for a positioned hero. Copy and edit it.",
+    files: ["src/blocks/halftone.tsx"],
+  },
 ];

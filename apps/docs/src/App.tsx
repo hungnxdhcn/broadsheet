@@ -1,4 +1,5 @@
 import { Footer } from "@/blocks/footer";
+import { Halftone } from "@/blocks/halftone";
 import {
   Backdrop,
   Button,
@@ -144,6 +145,7 @@ function SignupForm() {
 export function App() {
   const [cursor, setCursor] = useState<CursorVariant | "off">("off");
   const [grid, setGrid] = useState(false);
+  const [halftone, setHalftone] = useState(false);
 
   return (
     <TooltipProvider delay={200}>
@@ -169,6 +171,7 @@ export function App() {
 
         <main id="main">
           <section className="doc-hero" aria-labelledby="hero-title">
+            {halftone && <Halftone className="doc-halftone" />}
             <div className="doc-hero-title">
               <Heading id="hero-title" level={1} size="display">
                 Print, but you can press it.
@@ -312,9 +315,16 @@ npx shadcn@latest add https://YOUR-DOMAIN/r/button.json`}</code>
             <p className="doc-lead">
               Mount <code>Backdrop</code> to add paper grain. Set <code>grid</code> to add a print grid and crop marks.
             </p>
+            <p className="doc-lead">
+              Install <code>Halftone</code> from the registry. Put it in a positioned hero, away from paragraphs.
+            </p>
             <div className="doc-row">
               <Button size="sm" variant={grid ? "primary" : "secondary"} aria-pressed={grid} onClick={() => setGrid(!grid)}>
                 Grid
+              </Button>
+              <Button size="sm" variant={halftone ? "primary" : "secondary"} aria-pressed={halftone}
+                onClick={() => setHalftone(!halftone)}>
+                Halftone
               </Button>
             </div>
           </Section>

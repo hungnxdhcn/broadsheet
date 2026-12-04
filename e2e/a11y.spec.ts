@@ -19,6 +19,18 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await scan(page)).toEqual([]);
     });
 
+    test("page with the cursor, grid and halftone enabled has no violations", async ({ page, isMobile }) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Ink", exact: true }).click();
+      await page.getByRole("button", { name: "Grid", exact: true }).click();
+      await page.getByRole("button", { name: "Halftone", exact: true }).click();
+      await expect(page.locator("html[data-bs-cursor=ink]")).toHaveCount(isMobile ? 0 : 1);
+      await expect(page.locator('[data-slot="backdrop-grid"]')).toBeVisible();
+      await expect(page.locator('[data-slot="halftone"] canvas')).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await scan(page)).toEqual([]);
+    });
+
     test("page with an open dialog has no violations", async ({ page }) => {
       await page.goto("/");
       await page.getByRole("button", { name: "Open dialog" }).click();
