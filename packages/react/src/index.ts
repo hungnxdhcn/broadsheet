@@ -6,6 +6,7 @@ export type { PlateProps } from "./components/plate";
 export { Dialog, DialogTrigger, DialogClose, DialogContent, DialogTitle, DialogDescription } from "./components/dialog";
 export { Tabs, TabsList, TabsTab, TabsPanel } from "./components/tabs";
 export { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "./components/tooltip";
+export { Select, SelectLabel, SelectTrigger, SelectValue, SelectContent, SelectItem } from "./components/select";
 export { Heading, headingVariants } from "./components/heading";
 export type { HeadingProps } from "./components/heading";
 export { Kicker } from "./components/kicker";

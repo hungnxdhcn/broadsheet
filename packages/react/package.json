@@ -44,6 +44,10 @@
       "types": "./dist/tooltip.d.ts",
       "import": "./dist/tooltip.js"
     },
+    "./select": {
+      "types": "./dist/select.d.ts",
+      "import": "./dist/select.js"
+    },
     "./heading": {
       "types": "./dist/heading.d.ts",
       "import": "./dist/heading.js"

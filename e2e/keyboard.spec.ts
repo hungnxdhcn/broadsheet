@@ -77,6 +77,44 @@ test.describe("keyboard and focus", () => {
     expect(missing).toEqual([]);
   });
 
+  test("select opens with Enter, moves with arrows, commits with Enter and returns focus", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.getByRole("combobox", { name: "Edition" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const listbox = page.getByRole("listbox");
+    await expect(listbox).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(listbox).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText(/Evening/);
+  });
+
+  test("select closes with Escape, keeps its value and returns focus to the trigger", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.getByRole("combobox", { name: "Edition" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText(/Morning/);
+  });
+
+  test("footer links are reachable by keyboard and show a focus indicator", async ({ page }) => {
+    await page.goto("/");
+    const link = page.locator('[data-slot="footer-link"]', { hasText: "Tokens" });
+    await link.focus();
+    await expect(link).toBeFocused();
+    const outline = await link.evaluate((el) => parseFloat(getComputedStyle(el).outlineWidth));
+    expect(outline).toBeGreaterThanOrEqual(2);
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#tokens")).toBeInViewport();
+  });
+
   test("form error is announced and linked to the input", async ({ page }) => {
     await page.goto("/");
     const input = page.getByRole("textbox", { name: "Email address" });

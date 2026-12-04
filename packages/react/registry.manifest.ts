@@ -1,4 +1,4 @@
-export type RegistryItemKind = "registry:ui" | "registry:lib" | "registry:style";
+export type RegistryItemKind = "registry:ui" | "registry:block" | "registry:lib" | "registry:style";
 
 type RegistryMetadata = {
   name: string;
@@ -37,8 +37,16 @@ export const REGISTRY_MANIFEST: readonly RegistryManifestEntry[] = [
   component("dialog", "Dialog", "An accessible modal dialog built on Base UI."),
   component("tabs", "Tabs", "An accessible tab list and panels built on Base UI."),
   component("tooltip", "Tooltip", "An accessible tooltip built on Base UI."),
+  component("select", "Select", "An accessible single-choice listbox with editorial styling, built on Base UI."),
   component("heading", "Heading", "Editorial headings with display typography."),
   component("kicker", "Kicker", "A compact editorial section label."),
   component("rule", "Rule", "A horizontal divider with editorial weight variants."),
   component("stamp", "Stamp", "A compact bordered label for markers and badges."),
+  {
+    name: "footer",
+    type: "registry:block",
+    title: "Footer",
+    description: "An editorial site footer with a wordmark, link columns and small print. Copy and edit it.",
+    files: ["src/blocks/footer.tsx"],
+  },
 ];

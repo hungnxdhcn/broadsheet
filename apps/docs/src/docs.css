@@ -81,7 +81,8 @@ code { font-family: var(--bs-font-label); font-size: 0.85em; }
 a:not([data-slot]):focus-visible,
 .doc-code:focus-visible { outline: 2px solid var(--bs-focus-ring); outline-offset: 3px; }
 
-.doc-footer { margin-top: 5rem; font-family: var(--bs-font-label); font-size: var(--bs-text-label); text-transform: uppercase; letter-spacing: var(--bs-tracking-label); }
+.doc-footer { margin-top: 5rem; }
+.doc-select { display: flex; flex-direction: column; gap: 0.5rem; max-width: 26rem; }
 
 @media (max-width: 52rem) {
   .doc-hero-title, .doc-hero-copy, .doc-section-grid > header, .doc-specimen { grid-column: 1 / -1; }

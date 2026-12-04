@@ -1,3 +1,4 @@
+import { Footer } from "@/blocks/footer";
 import {
   Button,
   Dialog,
@@ -15,6 +16,12 @@ import {
   Kicker,
   Plate,
   Rule,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
   Stamp,
   Tabs,
   TabsList,
@@ -77,6 +84,33 @@ function Section({ no, title, children }: { readonly no: string; readonly title:
         <div className="doc-specimen">{children}</div>
       </div>
     </section>
+  );
+}
+
+const EDITIONS = [
+  { label: "Morning", value: "morning" },
+  { label: "Evening", value: "evening" },
+  { label: "Weekend", value: "weekend" },
+] as const;
+
+function EditionSelect() {
+  const [edition, setEdition] = useState<string | null>("morning");
+  return (
+    <Select items={EDITIONS} value={edition} onValueChange={setEdition} name="edition">
+      <div className="doc-select">
+        <SelectLabel>Edition</SelectLabel>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose an edition" />
+        </SelectTrigger>
+      </div>
+      <SelectContent>
+        {EDITIONS.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -167,6 +201,7 @@ export function App() {
 
             <Section no="02" title="Fields">
               <SignupForm />
+              <EditionSelect />
             </Section>
 
             <Section no="03" title="Tabs">
@@ -253,10 +288,23 @@ npx shadcn@latest add https://YOUR-DOMAIN/r/button.json`}</code>
           </div>
         </main>
 
-        <footer className="doc-footer">
-          <Rule weight="hairline" />
-          <p>Set in Fraunces, Public Sans and IBM Plex Mono. MIT licensed.</p>
-        </footer>
+        <div className="doc-footer">
+          <Footer
+            brand="Broadsheet"
+            tagline="An editorial component library for the web. Vol. 0.1."
+            columns={[
+              {
+                title: "Contents",
+                links: [
+                  { label: "Components", href: "#components" },
+                  { label: "Tokens", href: "#tokens" },
+                  { label: "Install", href: "#install" },
+                ],
+              },
+            ]}
+            legal="Set in Fraunces, Public Sans and IBM Plex Mono. MIT licensed."
+          />
+        </div>
       </div>
     </TooltipProvider>
   );

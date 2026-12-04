@@ -100,8 +100,9 @@ async function smokeNpm(temp) {
   const app = join(temp, "npm-app");
   await scaffold(app, "broadsheet-npm-consumer", { "@broadsheet/react": `file:../${tarballs[0]}` });
   await writeFile(join(app, "src/theme-override.css"), themeOverride);
-  await writeFile(join(app, "src/App.tsx"), `import { Button, Dialog, DialogTrigger, DialogContent, DialogTitle, Heading, Plate } from "@broadsheet/react";
+  await writeFile(join(app, "src/App.tsx"), `import { Button, Dialog, DialogTrigger, DialogContent, DialogTitle, Heading, Plate, Select, SelectContent, SelectItem, SelectValue } from "@broadsheet/react";
 import { Stamp } from "@broadsheet/react/stamp";
+import { SelectTrigger as SubpathSelectTrigger } from "@broadsheet/react/select";
 import "@broadsheet/react/styles.css";
 import "./theme-override.css";
 
@@ -109,7 +110,13 @@ export function App() {
   return (
     <Plate>
       <Heading level={1}>Broadsheet</Heading>
-      <Stamp>Smoke test</Stamp>${dialog}
+      <Stamp>Smoke test</Stamp>
+      <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
+        <SubpathSelectTrigger><SelectValue /></SubpathSelectTrigger>
+        <SelectContent>
+          <SelectItem value="morning">Morning</SelectItem>
+        </SelectContent>
+      </Select>${dialog}
     </Plate>
   );
 }
@@ -152,10 +159,10 @@ async function smokeRegistry(temp) {
     }, null, 2));
     await install(app);
     await run(join(root, "packages/react/node_modules/.bin/shadcn"), [
-      "add", `${base}/button.json`, `${base}/dialog.json`, "--yes", "--cwd", app,
+      "add", `${base}/button.json`, `${base}/dialog.json`, `${base}/select.json`, `${base}/footer.json`, "--yes", "--cwd", app,
     ], { cwd: app });
 
-    for (const file of ["src/components/ui/button.tsx", "src/components/ui/dialog.tsx", "src/lib/utils.ts"]) {
+    for (const file of ["src/components/ui/button.tsx", "src/components/ui/dialog.tsx", "src/components/ui/select.tsx", "src/components/footer.tsx", "src/lib/utils.ts"]) {
       assert((await stat(join(app, file))).isFile(), `Registry did not install ${file}`);
     }
     const css = await readFile(stylesheet, "utf8");
@@ -167,12 +174,21 @@ async function smokeRegistry(temp) {
     await appendFile(stylesheet, `\n${themeOverride}`);
     await writeFile(join(app, "src/App.tsx"), `import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Footer } from "@/components/footer";
 import "./index.css";
 
 export function App() {
   return (
     <main>
-      <h1 className="font-wonk">Broadsheet</h1>${dialog}
+      <h1 className="font-wonk">Broadsheet</h1>
+      <Select defaultValue="morning" items={[{ label: "Morning", value: "morning" }]}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="morning">Morning</SelectItem>
+        </SelectContent>
+      </Select>${dialog}
+      <Footer brand="Broadsheet" legal="Smoke test" />
     </main>
   );
 }

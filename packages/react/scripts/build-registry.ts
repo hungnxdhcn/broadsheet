@@ -101,9 +101,11 @@ function indexModules(): Map<string, string> {
       modules.set(path, name);
     }
   }
-  const unlisted = readdirSync(new URL("src/components/", root)).filter((file) =>
-    file.endsWith(".tsx") && !modules.has(modulePath(`components/${file}`)));
-  if (unlisted.length) throw new Error(`Components missing from registry manifest: ${unlisted.join(", ")}`);
+  for (const dir of ["components", "blocks"]) {
+    const unlisted = readdirSync(new URL(`src/${dir}/`, root)).filter((file) =>
+      file.endsWith(".tsx") && !modules.has(modulePath(`${dir}/${file}`)));
+    if (unlisted.length) throw new Error(`Sources missing from registry manifest: ${unlisted.map((file) => `src/${dir}/${file}`).join(", ")}`);
+  }
   return modules;
 }
 
@@ -126,7 +128,7 @@ function compileItem(
 ): RegistryItem {
   const dependencies = new Set<string>();
   const itemDependencies = new Set<string>();
-  if (entry.type === "registry:ui") itemDependencies.add("broadsheet-theme");
+  if (entry.type === "registry:ui" || entry.type === "registry:block") itemDependencies.add("broadsheet-theme");
 
   const files: RegistryFile[] = [];
   for (const path of entry.files) {

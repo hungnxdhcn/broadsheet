@@ -9,6 +9,7 @@ export default defineConfig({
     dialog: "src/components/dialog.tsx",
     tabs: "src/components/tabs.tsx",
     tooltip: "src/components/tooltip.tsx",
+    select: "src/components/select.tsx",
     heading: "src/components/heading.tsx",
     kicker: "src/components/kicker.tsx",
     rule: "src/components/rule.tsx",
