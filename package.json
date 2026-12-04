@@ -18,13 +18,16 @@
     "test:e2e": "playwright test",
     "lint:bans": "node scripts/check-bans.mjs",
     "registry": "pnpm --filter @broadsheet/react registry:build",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "lint:packages": "publint packages/tokens && publint packages/react && attw --pack packages/react --profile esm-only"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.0",
     "@playwright/test": "^1.65.2",
     "@axe-core/playwright": "^4.11.0",
     "typescript": "^5.9.0",
-    "@types/node": "^24.0.0"
+    "@types/node": "^24.0.0",
+    "publint": "^0.3.12",
+    "@arethetypeswrong/cli": "^0.18.2"
   }
 }

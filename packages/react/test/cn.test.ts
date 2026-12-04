@@ -1,3 +1,4 @@
+import twMergeGroups from "@broadsheet/tokens/tw-merge-groups.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { buttonVariants } from "@/components/button";
 import { headingVariants } from "@/components/heading";
@@ -36,6 +37,33 @@ describe("cn with Broadsheet token utilities", () => {
     const out = cn(buttonVariants({ variant: "primary", size: "md" }));
     for (const c of ["font-label", "text-small", "tracking-label", "text-action-content", "bg-action", "shadow-hard", "ease-press"]) {
       expect(has(out, c), `${c} must survive in: ${out}`).toBe(true);
+    }
+  });
+
+  it("merges every generated token utility only within its class group", () => {
+    const groups = [
+      ...Object.values(twMergeGroups).map((definitions) =>
+        definitions.flatMap((definition) =>
+          Object.entries<string[]>(definition).flatMap(([prefix, suffixes]) =>
+            suffixes.map((suffix) => `${prefix}-${suffix}`),
+          ),
+        ),
+      ),
+      ["font-wonk"],
+    ];
+
+    for (const group of groups) {
+      for (const earlier of group) {
+        for (const later of group) {
+          expect(cn(earlier, later), `${later} overrides ${earlier}`).toBe(later);
+        }
+        for (const otherGroup of groups) {
+          if (otherGroup === group) continue;
+          for (const later of otherGroup) {
+            expect(cn(earlier, later), `${later} coexists with ${earlier}`).toBe(`${earlier} ${later}`);
+          }
+        }
+      }
     }
   });
 });

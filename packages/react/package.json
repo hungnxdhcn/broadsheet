@@ -9,7 +9,8 @@
   ],
   "files": [
     "dist",
-    "registry.json"
+    "registry.json",
+    "styles.d.css.ts"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -59,7 +60,10 @@
       "types": "./dist/stamp.d.ts",
       "import": "./dist/stamp.js"
     },
-    "./styles.css": "./dist/styles.css",
+    "./styles.css": {
+      "types": "./styles.d.css.ts",
+      "default": "./dist/styles.css"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -67,7 +71,7 @@
     "build:js": "tsdown",
     "build:css": "tailwindcss -i src/styles.css -o dist/styles.css --minify",
     "typecheck": "tsc --noEmit",
-    "registry:build": "node scripts/build-registry.js",
+    "registry:build": "node scripts/build-registry.ts",
     "test": "vitest run"
   },
   "peerDependencies": {
